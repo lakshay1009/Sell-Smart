@@ -15,6 +15,9 @@ class SaleRecord(BaseModel):
 
 class PredictRequest(BaseModel):
     records: List[SaleRecord]
+    # The month the report is run in; defaults to today's month
+    currentMonth: Optional[int] = None
+    currentYear: Optional[int] = None
 
 class ProductPrediction(BaseModel):
     productId: str
