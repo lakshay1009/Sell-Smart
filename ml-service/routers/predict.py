@@ -1,8 +1,9 @@
 from fastapi import APIRouter
 from schemas.request import PredictRequest, ProductPrediction
-from models.linear_regression import predict_next_month
+from models.forecast import forecast_next_month, monthly_quantities
 from models.decision_tree import classify_restock, train_on_real_data
 from collections import defaultdict
+from datetime import date
 from typing import List
 
 router = APIRouter()
@@ -16,7 +17,7 @@ def predict(payload: PredictRequest):
     1. Group historical records by productId
     2. Check if shop has >= 3 months of data → train Decision Tree on real data
        Otherwise → use synthetic fallback model
-    3. Run Linear Regression per product → predicted qty for next month
+    3. Forecast next month per product = sales in the last full month
     4. Run Decision Tree → Stock More / Stock Same / Stock Less
     5. Return sorted by qty sold this month (descending)
     """
@@ -45,12 +46,13 @@ def predict(payload: PredictRequest):
     if not by_product:
         return []
 
-    # ── Find latest month ─────────────────────────────────────────────────────
-    all_months = [(r.year, r.month) for r in records]
-    latest_year, latest_month = max(all_months)
+    # ── Current (unfinished) month ────────────────────────────────────────────
+    today = date.today()
+    this_year = payload.currentYear or today.year
+    this_month = payload.currentMonth or today.month
 
     for pid, month_data in by_product.items():
-        latest = [d for d in month_data if d["year"] == latest_year and d["month"] == latest_month]
+        latest = [d for d in month_data if d["year"] == this_year and d["month"] == this_month]
         now_records[pid] = latest[0]["qty"] if latest else 0.0
 
     # ── Decide: real model or synthetic fallback ──────────────────────────────
@@ -71,7 +73,8 @@ def predict(payload: PredictRequest):
     # ── Predict per product ───────────────────────────────────────────────────
     results = []
     for pid, month_data in by_product.items():
-        predicted_qty  = predict_next_month(month_data)
+        sold = {(d["year"], d["month"]): d["qty"] for d in month_data}
+        predicted_qty  = forecast_next_month(monthly_quantities(sold, this_year, this_month))
         current_stock  = meta[pid]["currentStock"]
         recommendation = classify_restock(predicted_qty, current_stock, real_clf)
 
