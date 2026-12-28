@@ -1,0 +1,74 @@
+[
+  {
+    "method": "App before fix (regression)",
+    "day": 5,
+    "wape": 94.0,
+    "bias": -34.6
+  },
+  {
+    "method": "Regression, bugs fixed",
+    "day": 5,
+    "wape": 87.2,
+    "bias": 7.5
+  },
+  {
+    "method": "Last month's sales",
+    "day": 5,
+    "wape": 74.6,
+    "bias": -0.8
+  },
+  {
+    "method": "3-month average",
+    "day": 5,
+    "wape": 75.6,
+    "bias": 1.9
+  },
+  {
+    "method": "App before fix (regression)",
+    "day": 15,
+    "wape": 83.9,
+    "bias": -17.4
+  },
+  {
+    "method": "Regression, bugs fixed",
+    "day": 15,
+    "wape": 86.8,
+    "bias": 6.4
+  },
+  {
+    "method": "Last month's sales",
+    "day": 15,
+    "wape": 74.5,
+    "bias": -1.7
+  },
+  {
+    "method": "3-month average",
+    "day": 15,
+    "wape": 75.4,
+    "bias": 1.0
+  },
+  {
+    "method": "App before fix (regression)",
+    "day": 30,
+    "wape": 82.1,
+    "bias": 14.8
+  },
+  {
+    "method": "Regression, bugs fixed",
+    "day": 30,
+    "wape": 86.0,
+    "bias": 6.4
+  },
+  {
+    "method": "Last month's sales",
+    "day": 30,
+    "wape": 73.9,
+    "bias": -1.6
+  },
+  {
+    "method": "3-month average",
+    "day": 30,
+    "wape": 74.8,
+    "bias": 1.0
+  }
+]
