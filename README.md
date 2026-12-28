@@ -4,7 +4,7 @@
 
 A web app for small shops in India to track stock, make bills and keep an udhaari (credit) khata. Built by [Lakshay](https://github.com/lakshay1009).
 
-Demo: https://sellsmart-india.vercel.app (only the home page works right now, the backend is down)
+Demo: https://sellsmart-lakshay.vercel.app (free hosting, so the first load can take about a minute)
 
 ## What it does
 
