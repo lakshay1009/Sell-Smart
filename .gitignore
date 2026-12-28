@@ -21,3 +21,6 @@ Thumbs.db
 # IDEs
 .vscode/
 .idea/
+
+# Forecast test data (download from UCI)
+online_retail_II.xlsx
