@@ -37,7 +37,7 @@ export default function MLReport() {
       <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', marginBottom: 24, flexWrap: 'wrap', gap: 12 }}>
         <div>
           <h2 className="section-title">ML Bestseller Report</h2>
-          <p className="section-sub">AI-powered demand prediction for {nextMonthName}</p>
+          <p className="section-sub">Demand forecast for {nextMonthName}</p>
         </div>
         <button
           className="btn-primary"
@@ -61,8 +61,8 @@ export default function MLReport() {
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: 16, marginBottom: 20 }}>
             {[
               {
-                step: '01', title: 'Linear Regression',
-                desc: 'Analyzes your past monthly sales data per product and predicts the quantity expected to sell next month.',
+                step: '01', title: 'Demand Forecast',
+                desc: 'Uses what each product sold in the last full month. On two years of real shop data, this beat a regression model.',
                 icon: '📈',
               },
               {
@@ -90,7 +90,7 @@ export default function MLReport() {
             <svg width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
               <circle cx="12" cy="12" r="10" /><line x1="12" y1="8" x2="12" y2="12" /><line x1="12" y1="16" x2="12.01" y2="16" />
             </svg>
-            Click "Generate Report" to run the ML models on your sales data. Requires at least 2 months of sales history per product.
+            Click "Generate Report" to forecast next month from your sales data. Works best once you have at least one full month of sales.
           </div>
         </div>
       )}
@@ -156,7 +156,7 @@ export default function MLReport() {
         <div style={{ padding: 60, textAlign: 'center', color: 'var(--muted)' }}>
           <div style={{ fontSize: 36, marginBottom: 12 }}>📊</div>
           <p style={{ fontSize: 15, color: 'var(--subtle)' }}>Not enough sales history</p>
-          <p style={{ fontSize: 13, marginTop: 4 }}>Record at least 2 months of sales to generate predictions.</p>
+          <p style={{ fontSize: 13, marginTop: 4 }}>Record some sales to generate a forecast.</p>
         </div>
       )}
 
