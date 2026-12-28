@@ -65,7 +65,11 @@ router.post('/predict', async (req, res, next) => {
     }))
 
     // Send to FastAPI
-    const mlRes = await axios.post(`${ML_URL}/predict`, { records: enriched })
+    const mlRes = await axios.post(`${ML_URL}/predict`, {
+      records: enriched,
+      currentMonth: now.getMonth() + 1,
+      currentYear: now.getFullYear(),
+    })
     res.json(mlRes.data)
   } catch (err) {
     if (err.code === 'ECONNREFUSED') {
