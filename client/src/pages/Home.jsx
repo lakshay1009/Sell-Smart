@@ -1,5 +1,5 @@
 import { useNavigate } from 'react-router-dom'
-import { SignedIn, SignedOut, SignInButton, useUser } from '@clerk/clerk-react'
+import { Show, SignInButton, useUser } from '@clerk/react'
 import img3 from '../assets/img3.png'
 import logo from '../assets/logo.png'
 
@@ -26,7 +26,7 @@ export default function Home() {
           </span>
         </div>
         <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
-          <SignedOut>
+          <Show when="signed-out">
             <SignInButton mode="modal">
               <button className="btn-secondary" id="home-signin-btn" style={{ fontSize: 13, padding: '8px 20px' }}>
                 Sign In
@@ -37,8 +37,8 @@ export default function Home() {
                 Get Started →
               </button>
             </SignInButton>
-          </SignedOut>
-          <SignedIn>
+          </Show>
+          <Show when="signed-in">
             <button
               className="btn-primary"
               id="home-dashboard-btn"
@@ -47,7 +47,7 @@ export default function Home() {
             >
               Go to Dashboard →
             </button>
-          </SignedIn>
+          </Show>
         </div>
       </nav>
 
@@ -144,7 +144,7 @@ export default function Home() {
 
           {/* CTA Buttons */}
           <div style={{ display: 'flex', gap: 14, flexWrap: 'wrap' }}>
-            <SignedOut>
+            <Show when="signed-out">
               <SignInButton mode="modal">
                 <button
                   className="btn-primary"
@@ -154,8 +154,8 @@ export default function Home() {
                   Start Free — No Card Needed →
                 </button>
               </SignInButton>
-            </SignedOut>
-            <SignedIn>
+            </Show>
+            <Show when="signed-in">
               <button
                 className="btn-primary"
                 id="hero-dashboard-btn"
@@ -164,7 +164,7 @@ export default function Home() {
               >
                 Open Dashboard →
               </button>
-            </SignedIn>
+            </Show>
             <button
               className="btn-secondary"
               id="hero-learn-btn"

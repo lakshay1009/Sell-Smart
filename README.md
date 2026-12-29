@@ -68,7 +68,7 @@ MongoDB has four collections: products, sales, udhaari and shopkeepers. All of t
 
 You need:
 
-- Node.js 18+
+- Node.js 20.9+
 - Python 3.10+
 - MongoDB (local or [Atlas](https://www.mongodb.com/atlas))
 - A free [Clerk](https://clerk.com) app, for login

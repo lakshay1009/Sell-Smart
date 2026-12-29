@@ -1,6 +1,6 @@
 import React from 'react'
 import ReactDOM from 'react-dom/client'
-import { ClerkProvider } from '@clerk/clerk-react'
+import { ClerkProvider } from '@clerk/react'
 import App from './App.jsx'
 import './index.css'
 
@@ -15,14 +15,13 @@ ReactDOM.createRoot(document.getElementById('root')).render(
     <ClerkProvider
       publishableKey={PUBLISHABLE_KEY}
       appearance={{
-        baseTheme: undefined,
         variables: {
           colorPrimary: '#ffffff',
           colorBackground: '#0f0f0f',
-          colorInputBackground: '#1a1a1a',
-          colorInputText: '#e5e5e5',
-          colorText: '#e5e5e5',
-          colorTextSecondary: '#888888',
+          colorInput: '#1a1a1a',
+          colorInputForeground: '#e5e5e5',
+          colorForeground: '#e5e5e5',
+          colorMutedForeground: '#888888',
           colorNeutral: '#333333',
           borderRadius: '10px',
           fontFamily: 'Inter, sans-serif',
