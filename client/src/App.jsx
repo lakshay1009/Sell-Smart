@@ -1,5 +1,5 @@
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
-import { SignedIn, SignedOut, RedirectToSignIn } from '@clerk/clerk-react'
+import { Show } from '@clerk/react'
 import Home from './pages/Home'
 import Dashboard from './pages/Dashboard'
 import Inventory from './pages/Inventory'
@@ -13,12 +13,12 @@ import Layout from './components/Layout'
 function ProtectedRoute({ children }) {
   return (
     <>
-      <SignedIn>
+      <Show when="signed-in">
         <Layout>{children}</Layout>
-      </SignedIn>
-      <SignedOut>
+      </Show>
+      <Show when="signed-out">
         <Navigate to="/" />
-      </SignedOut>
+      </Show>
     </>
   )
 }
