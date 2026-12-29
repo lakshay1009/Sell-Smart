@@ -4,7 +4,7 @@ from routers import predict
 
 app = FastAPI(
     title="SellSmart ML Service",
-    description="Linear Regression + Decision Tree for inventory demand prediction",
+    description="Forecasts next month's sales from the last full month and suggests what to restock",
     version="1.0.0",
 )
 

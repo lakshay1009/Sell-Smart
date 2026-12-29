@@ -58,7 +58,7 @@ python evaluation/backtest.py path/to/online_retail_II.xlsx --save
 | --- | --- | --- |
 | `client/` | React 18, Vite, Tailwind, Recharts, jsPDF | 5173 |
 | `server/` | Node, Express 4, MongoDB with Mongoose, Clerk for login | 5000 |
-| `ml-service/` | Python, FastAPI, scikit-learn | 8000 |
+| `ml-service/` | Python, FastAPI | 8000 |
 
 The client talks to the Express server. When you open the forecast report, the server adds up the last six months of sales per product and sends them to the Python service.
 
@@ -68,9 +68,9 @@ MongoDB has four collections: products, sales, udhaari and shopkeepers. All of t
 
 You need:
 
-- Node.js 20.9+
+- Node.js 20.19+ or 22+
 - Python 3.10+
-- MongoDB (local or [Atlas](https://www.mongodb.com/atlas))
+- MongoDB ([Atlas](https://www.mongodb.com/atlas), or local [set up as a replica set](#local-mongodb))
 - A free [Clerk](https://clerk.com) app, for login
 
 ### 1. Clone
@@ -117,6 +117,57 @@ curl http://localhost:5000/api/health
 curl http://localhost:8000/health
 ```
 
+## Local MongoDB
+
+Saving a bill uses a MongoDB transaction, which only works on a replica set. Atlas is one already, so skip this if you use Atlas. A local MongoDB needs this one-time setup. It keeps your existing data. You also need [`mongosh`](https://www.mongodb.com/docs/mongodb-shell/install/).
+
+1. Open the MongoDB config file:
+
+   | System | File |
+   | --- | --- |
+   | Windows | `C:\Program Files\MongoDB\Server\<version>\bin\mongod.cfg` |
+   | macOS (Apple silicon) | `/opt/homebrew/etc/mongod.conf` |
+   | macOS (Intel) | `/usr/local/etc/mongod.conf` |
+   | Linux | `/etc/mongod.conf` |
+
+2. Add these lines. If there is already a `#replication:` line, replace it:
+
+   ```yaml
+   replication:
+     replSetName: rs0
+   ```
+
+3. Restart MongoDB:
+
+   ```bash
+   # Windows (PowerShell as administrator)
+   Restart-Service MongoDB
+   # macOS (use the name shown by `brew services list`)
+   brew services restart mongodb-community
+   # Linux
+   sudo systemctl restart mongod
+   ```
+
+4. Turn on the replica set (only once):
+
+   ```bash
+   mongosh --port 27017 --eval "rs.initiate({ _id: 'rs0', members: [{ _id: 0, host: '127.0.0.1:27017' }] })"
+   ```
+
+5. Check it. This should print `PRIMARY` after a few seconds:
+
+   ```bash
+   mongosh --port 27017 --quiet --eval "rs.status().members[0].stateStr"
+   ```
+
+6. Set this in `server/.env`:
+
+   ```bash
+   MONGO_URI=mongodb://127.0.0.1:27017/sellsmart?replicaSet=rs0
+   ```
+
+If you see `Transaction numbers are only allowed on a replica set member or mongos` when saving a bill, MongoDB is not running as a replica set yet.
+
 ## Environment variables
 
 ### `client/.env`
@@ -131,7 +182,7 @@ curl http://localhost:8000/health
 | Variable | Example | Purpose |
 | --- | --- | --- |
 | `PORT` | `5000` | API port |
-| `MONGO_URI` | `mongodb://localhost:27017/sellsmart` | MongoDB connection string |
+| `MONGO_URI` | `mongodb://127.0.0.1:27017/sellsmart?replicaSet=rs0` | MongoDB connection string ([local setup](#local-mongodb)) |
 | `CLERK_SECRET_KEY` | `sk_test_...` | Verifies Clerk session tokens |
 | `CLERK_PUBLISHABLE_KEY` | `pk_test_...` | Clerk publishable key |
 | `ML_SERVICE_URL` | `http://localhost:8000` | FastAPI ML service URL |
@@ -143,15 +194,15 @@ Don't commit the `.env` files.
 
 The forecast is whatever the product sold in the last full month. It used to be a linear regression, but that [did worse on real sales](#forecast-test).
 
-The suggestion compares the forecast with current stock:
+The suggestion compares the forecast with current stock. If there is no stock, it divides by 1:
 
 | Forecast ÷ stock | Suggestion |
 | --- | --- |
 | Above 1.3 | Stock More |
-| 0.7 to 1.3 | Stock Same |
+| 0.7 to 1.3 (including both) | Stock Same |
 | Below 0.7 | Stock Less |
 
-This is done by a small decision tree, but its training labels come from the same rule, so it's really just the rule. It trains on the shop's own sales when there are at least 3 months of them, otherwise on 600 made-up samples.
+This used to be a small decision tree, but its training labels came from this same rule, and it gave the wrong answer for some products exactly on the 0.7 and 1.3 limits. Now it's just the rule.
 
 ## API
 

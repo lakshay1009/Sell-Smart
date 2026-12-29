@@ -66,9 +66,9 @@ export default function MLReport() {
                 icon: '📈',
               },
               {
-                step: '02', title: 'Decision Tree Classifier',
-                desc: 'Compares predicted demand vs. current stock and classifies each product into Stock More, Stock Same, or Stock Less.',
-                icon: '🌳',
+                step: '02', title: 'Restock Suggestion',
+                desc: 'Compares predicted demand with current stock using a simple rule, and suggests Stock More, Stock Same, or Stock Less.',
+                icon: '📦',
               },
               {
                 step: '03', title: 'Actionable Report',

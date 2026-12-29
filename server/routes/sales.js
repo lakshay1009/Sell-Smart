@@ -1,8 +1,7 @@
 import express from 'express'
 import Sale from '../models/Sale.js'
-import Product from '../models/Product.js'
-import Udhaari from '../models/Udhaari.js'
 import clerkAuth from '../middleware/clerkAuth.js'
+import { createBill, BillError } from '../services/createBill.js'
 
 const router = express.Router()
 router.use(clerkAuth)
@@ -43,70 +42,12 @@ router.get('/', async (req, res, next) => {
 // }
 router.post('/', async (req, res, next) => {
   try {
-    const { customerName, customerPhone, items, isPaid, date } = req.body
-
-    if (!items || !Array.isArray(items) || items.length === 0) {
-      return res.status(400).json({ message: 'At least one item is required' })
-    }
-
-    const today = date || new Date().toISOString().split('T')[0]
-    const resolvedItems = []
-    let totalAmount = 0
-
-    // Validate and decrement stock for each item
-    for (const item of items) {
-      const { productId, qty, sellingPrice } = item
-      if (!productId || !qty || !sellingPrice) {
-        return res.status(400).json({ message: 'Each item needs productId, qty and sellingPrice' })
-      }
-      if (!(Number(qty) >= 1) || !(Number(sellingPrice) >= 0)) {
-        return res.status(400).json({ message: 'Quantity must be at least 1 and price cannot be negative' })
-      }
-
-      const product = await Product.findOne({ _id: productId, userId: req.userId })
-      if (!product) return res.status(404).json({ message: `Product not found: ${productId}` })
-      if (product.stock < qty) {
-        return res.status(400).json({ message: `Insufficient stock for "${product.name}" (available: ${product.stock})` })
-      }
-
-      product.stock -= Number(qty)
-      await product.save()
-
-      resolvedItems.push({
-        productId,
-        productName: product.name,
-        qty: Number(qty),
-        sellingPrice: Number(sellingPrice),
-      })
-      totalAmount += Number(qty) * Number(sellingPrice)
-    }
-
-    // Create the sale/bill
-    const sale = await Sale.create({
-      items: resolvedItems,
-      customerName: customerName || '',
-      customerPhone: customerPhone || '',
-      totalAmount,
-      isPaid: isPaid !== false,   // default true
-      date: today,
-      userId: req.userId,
-    })
-
-    // If unpaid → auto-create Udhaari entry
-    if (!isPaid) {
-      const itemsSummary = resolvedItems.map(i => `${i.productName} x${i.qty}`).join(', ')
-      await Udhaari.create({
-        customerName: customerName || 'Unknown Customer',
-        phone: customerPhone || '',
-        items: itemsSummary,
-        totalAmount,
-        paidAmount: 0,
-        userId: req.userId,
-      })
-    }
-
+    const sale = await createBill(req.userId, req.body)
     res.status(201).json(sale)
-  } catch (err) { next(err) }
+  } catch (err) {
+    if (err instanceof BillError) return res.status(err.status).json({ message: err.message })
+    next(err)
+  }
 })
 
 // GET monthly sales aggregated per product (for ML)
